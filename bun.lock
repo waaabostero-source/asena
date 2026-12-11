@@ -19,7 +19,7 @@
         "qrcode-terminal": "^0.12.0",
         "sharp": "^0.35.5",
         "youtubei.js": "^18.2.0",
-        "zapo-js": "^1.10.0",
+        "zapo-js": "^1.12.2",
       },
       "devDependencies": {
         "@types/bun": "^1.4.3",
@@ -286,7 +286,7 @@
 
     "youtubei.js": ["youtubei.js@18.2.0", "", { "dependencies": { "@bufbuild/protobuf": "^2.0.0", "fflate": "^0.8.2", "meriyah": "^7.3.1" } }, "sha512-4xvEEOk7ezu/MrYcQUABzWGKn4I2hRgjtrS8EYJmZsNXTirpF02y856tp4ART4F1tvb9XCitAYPnCFQSlz0XYA=="],
 
-    "zapo-js": ["zapo-js@1.10.0", "", { "peerDependencies": { "argo-codec": "^0.2.1", "pino": "^9.0.0", "pino-pretty": "^13.0.0", "ws": "^8.20.1" }, "optionalPeers": ["argo-codec", "pino", "pino-pretty", "ws"] }, "sha512-FV9xuzeV7KOffcqDfm3u/I8gyU5EA90wtaOyFUMUdI7/lrjt/a7WFmpHoDBHBoUFcEIkK6udhs+VHKrObPoGqQ=="],
+    "zapo-js": ["zapo-js@1.12.2", "", { "peerDependencies": { "pino": "^9.0.0", "pino-pretty": "^13.0.0", "ws": "^8.20.1" }, "optionalPeers": ["pino", "pino-pretty", "ws"], "hasInstallScript": true }, "sha512-htasajNbxzCcoZUp308ounK4EGQlS4bM0Cv6VogbdL91kGN+B4aNiepda6FCc7PyOessAv9Fc9zT3tlbbJg9qw=="],
 
     "@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
   }
