@@ -1,3 +1,4 @@
+
 import { config } from "../config.ts";
 import { command, findCommand } from "../core/command.ts";
 import {
@@ -13,6 +14,28 @@ import { mentionTag, normalizeId } from "../lib/jid.ts";
 import { nextValue, onOff } from "../lib/args.ts";
 import { messageToggle, requireTarget } from "../lib/group.ts";
 import { ALWAYS_ON, PRESETS } from "../lib/constants.ts";
+
+command({
+  name: "botoff",
+  description: "Desactivar todos los comandos en este grupo",
+  category: "group",
+  adminOnly: true,
+  run: async (ctx) => {
+    await updateGroupSettings(ctx.chat, { commandsPaused: true });
+    await ctx.reply("🔕 Comandos desactivados en este grupo.");
+  },
+});
+
+command({
+  name: "boton",
+  description: "Activar todos los comandos en este grupo",
+  category: "group",
+  adminOnly: true,
+  run: async (ctx) => {
+    await updateGroupSettings(ctx.chat, { commandsPaused: false });
+    await ctx.reply("🔔 Comandos activados en este grupo.");
+  },
+});
 
 command({
   name: "welcome",

@@ -1,3 +1,4 @@
+
 import type { WaClient, WaIncomingMessageEvent } from "zapo-js";
 import { config } from "../config.ts";
 import { wasSentByBot } from "../bot/client.ts";
@@ -24,9 +25,44 @@ import { errorMessage, logger } from "../lib/logger.ts";
 import { findCommand, splitCommand, type Command } from "./command.ts";
 import { createContext, type Ctx } from "./context.ts";
 import { parseMessage } from "./message.ts";
+import { ANIME_REACTIONS } from "../lib/constants.ts";
 
 const MAX_COMMAND_AGE_SECONDS = 5 * 60;
 const STATUS_CHAT = "status@broadcast";
+
+// COMANDOS PERMITIDOS PARA MIEMBROS NORMALES
+const BASIC_MEMBER_COMMANDS = new Set([
+  "menu",
+  "help",
+  "ping",
+  "gay",
+  "paja",
+  "simp",
+  "iq",
+  "noob",
+  "pro",
+  "ship",
+  "roast",
+  "coinflip",
+  "moneda",
+  "dado",
+  "dice",
+  "8ball",
+  "pregunta",
+  "joke",
+  "chiste",
+  "fact",
+  "dato",
+  "math",
+  "quiz",
+  "tictactoe",
+  "ttt",
+  "neko",
+  "waifu",
+  "husbando",
+  "kitsune",
+  ...ANIME_REACTIONS,
+]);
 
 export async function handleMessage(client: WaClient, event: WaIncomingMessageEvent): Promise<void> {
   if (event.key.fromMe && wasSentByBot(event.key.id)) return;
@@ -43,6 +79,7 @@ export async function handleMessage(client: WaClient, event: WaIncomingMessageEv
       await handleStatus(ctx);
       return;
     }
+
     recordIncoming(event, message, ctx.sender);
     cacheMessage({ chat: ctx.chat, id: event.key.id, sender: ctx.sender, senderName: ctx.pushName, at: Date.now(), content: message.content });
 
@@ -70,13 +107,14 @@ export async function handleMessage(client: WaClient, event: WaIncomingMessageEv
   }
 }
 
-// A sticker bound with #stcmd runs its command as if the sender typed it.
 async function runStickerCommand(client: WaClient, event: WaIncomingMessageEvent, ctx: Ctx): Promise<boolean> {
   const hash = ctx.message.type === "sticker" ? stickerHash(ctx.message.content) : null;
   if (!hash) return false;
+
   const text = (await getStickerCommands())[hash];
   const command = text ? splitCommand(`${config.prefix}${text}`, config.prefix) : null;
   const definition = command ? findCommand(command.name) : undefined;
+
   if (!command || !definition) return false;
 
   const stickerCtx = createContext(client, event, { ...ctx.message, text: `${config.prefix}${text}` }, command);
@@ -103,6 +141,7 @@ async function checkRules(ctx: Ctx, cmd: Command): Promise<string | null> {
       category: cmd.category,
       userKey: `${ctx.chat}:${ctx.senderIds[0]}`,
     });
+
     if (blocked) return t(blocked);
   }
 
@@ -111,11 +150,26 @@ async function checkRules(ctx: Ctx, cmd: Command): Promise<string | null> {
 
   if (ctx.isGroup) {
     const settings = await getGroupSettings(ctx.chat);
-    if (!privileged && settings.disabledCommands.includes(cmd.name)) return t("COMMAND_DISABLED");
+
+    if (
+      settings.commandsPaused &&
+      cmd.name !== "boton" &&
+      cmd.name !== "botoff"
+    ) return "";
+
+    // BLOQUEAR TODOS LOS COMANDOS QUE NO ESTÉN EN LA LISTA
+    if (!privileged && !BASIC_MEMBER_COMMANDS.has(cmd.name)) {
+      return "⛔ No tenés permiso para usar este comando.";
+    }
+
+    if (!privileged && settings.disabledCommands.includes(cmd.name)) {
+      return t("COMMAND_DISABLED");
+    }
   }
 
   if (ctx.isGroup && (cmd.adminOnly || cmd.botAdmin)) {
     const group = await ctx.group();
+
     if (cmd.adminOnly && !isGroupAdmin(group, ctx.senderIds)) return t("ADMIN_ONLY");
     if (cmd.botAdmin && !isBotAdmin(group)) return t("BOT_ADMIN");
   }
@@ -125,6 +179,7 @@ async function checkRules(ctx: Ctx, cmd: Command): Promise<string | null> {
 
 export async function runCommand(ctx: Ctx, cmd: Command): Promise<void> {
   const problem = await checkRules(ctx, cmd);
+
   if (problem !== null) {
     if (problem) await ctx.reply(problem);
     return;
@@ -132,7 +187,9 @@ export async function runCommand(ctx: Ctx, cmd: Command): Promise<void> {
 
   logger.info(`Command ${config.prefix}${cmd.name} by ${ctx.sender} in ${ctx.isGroup ? ctx.chat : "DM"}`);
   recordCommand(cmd.name);
+
   await ctx.client.presence.sendChatstate(ctx.chat, { state: "composing" }).catch(() => {});
+
   try {
     await cmd.run(ctx);
   } finally {
@@ -151,6 +208,7 @@ export async function runCommand(ctx: Ctx, cmd: Command): Promise<void> {
 
 async function reportCrash(ctx: Ctx, error: unknown): Promise<void> {
   recordError();
+
   const where = `${ctx.command ? config.prefix + ctx.command : "message"} in ${ctx.chat}`;
   logger.error(`Crash while handling ${where}`, error);
 

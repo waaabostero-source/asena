@@ -1,6 +1,7 @@
 import { kv } from "../db/kv.ts";
 
 export interface GroupSettings {
+  commandsPaused: boolean;
   welcome: boolean;
   welcomeText: string;
   goodbye: boolean;
@@ -19,6 +20,7 @@ export interface GroupSettings {
 }
 
 const DEFAULTS: GroupSettings = {
+  commandsPaused: false,
   welcome: false,
   welcomeText: "Welcome @user to *@group*!\nMembers: @count",
   goodbye: false,
